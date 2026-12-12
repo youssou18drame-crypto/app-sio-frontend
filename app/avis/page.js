@@ -11,6 +11,7 @@ export default function Avis() {
   const [rating, setRating] = useState(5)
   const [page, setPage] = useState('liste')
   const [estConnecte, setEstConnecte] = useState(false)
+  const [estAdmin, setEstAdmin] = useState(false)
 
   const fetchAvis = async () => {
     try {
@@ -36,6 +37,9 @@ export default function Avis() {
 
     if (token) {
       setEstConnecte(true)
+      fetch(`${API_URL}/admin/session`, { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' })
+        .then(response => setEstAdmin(response.ok))
+        .catch(() => setEstAdmin(false))
     } else {
       setEstConnecte(false)
     }
@@ -46,6 +50,7 @@ export default function Avis() {
   const handleLogout = () => {
     localStorage.removeItem('token')
     setEstConnecte(false)
+    setEstAdmin(false)
     window.location.reload()
   }
 
@@ -122,7 +127,7 @@ export default function Avis() {
 
     e.preventDefault()
     const token = localStorage.getItem('token')
-    if (!token) { alert('Veuillez vous connecter.'); return }
+    if (!token || !estAdmin) { alert('Accès administrateur requis.'); return }
 
 
     try {
@@ -230,7 +235,7 @@ export default function Avis() {
 
 
 
-            {estConnecte && (<button
+            {estAdmin && (<button
               onClick={()=>setPage('deposer')}
               className="flex items-center gap-3 w-full px-4 py-3 rounded-lg hover:bg-white/10"
             >
@@ -312,7 +317,7 @@ export default function Avis() {
 
 
 
-                    {estConnecte && (
+                    {estAdmin && (
 
                       <div className="flex gap-4">
 
