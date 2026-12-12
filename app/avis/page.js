@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 
-const API_URL = "https://api-avis.vercel.app";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://api-avis.vercel.app";
 
 export default function Avis() {
   const [avis, setAvis] = useState([])
@@ -108,7 +108,7 @@ export default function Avis() {
 
       if(response.ok){
         fetchAvis()
-      }
+      } else { alert("Impossible de modifier l'avis") }
 
     } catch(error){
       console.error(error)
@@ -121,6 +121,8 @@ export default function Avis() {
   const handleSubmit = async (e) => {
 
     e.preventDefault()
+    const token = localStorage.getItem('token')
+    if (!token) { alert('Veuillez vous connecter.'); return }
 
 
     try {
@@ -130,7 +132,8 @@ export default function Avis() {
         method:'POST',
 
         headers:{
-          'Content-Type':'application/json'
+          'Content-Type':'application/json',
+          'Authorization': `Bearer ${token}`
         },
 
 
@@ -227,12 +230,12 @@ export default function Avis() {
 
 
 
-            <button
+            {estConnecte && (<button
               onClick={()=>setPage('deposer')}
               className="flex items-center gap-3 w-full px-4 py-3 rounded-lg hover:bg-white/10"
             >
               ✏️ Déposer un avis
-            </button>
+            </button>)}
 
 
 
@@ -296,7 +299,7 @@ export default function Avis() {
 
 
                       <div className="text-yellow-500">
-                        {'★'.repeat(a.rating || 0)}
+                        {'★'.repeat(Math.max(0, Math.min(5, Number(a.rating) || 0)))}
                       </div>
 
 
